@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>カラオケボックス｜KARA STUDIO</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#a9b2d3; --text:#eef1ff;
+      --accent:#7c5cff; --accent2:#20e3b2; --line:rgba(255,255,255,.12);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      color:var(--text); background:radial-gradient(1200px 600px at 10% 0%, rgba(124,92,255,.35), transparent 60%),
+                          radial-gradient(1000px 600px at 90% 10%, rgba(32,227,178,.25), transparent 55%),
+                          var(--bg);
+    }
+    a{color:inherit}
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    header{
+      position:sticky; top:0; backdrop-filter: blur(10px);
+      background:rgba(11,16,32,.65); border-bottom:1px solid var(--line); z-index:10;
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:14px 24px;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.4px}
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow:0 12px 30px rgba(124,92,255,.28);
+    }
+    .navlinks{display:flex; gap:14px; flex-wrap:wrap}
+    .navlinks a{
+      text-decoration:none; padding:8px 10px; border-radius:12px; color:var(--muted);
+    }
+    .navlinks a:hover{background:rgba(255,255,255,.06); color:var(--text)}
+    .cta{
+      display:flex; gap:10px; align-items:center;
+    }
+    .btn{
+      border:1px solid var(--line); background:rgba(255,255,255,.06);
+      padding:10px 14px; border-radius:14px; text-decoration:none; font-weight:700;
+    }
+    .btn.primary{
+      border:none; background:linear-gradient(135deg, var(--accent), var(--accent2));
+      color:#0b1020;
+    }
+    .hero{
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:18px; align-items:stretch;
+      padding:26px 0 10px;
+    }
+    .panel{
+      background:rgba(18,26,51,.75); border:1px solid var(--line);
+      border-radius:var(--radius); padding:22px; box-shadow:0 18px 60px rgba(0,0,0,.25);
+    }
+    .hero h1{margin:0 0 10px; font-size:42px; line-height:1.1}
+    .sub{color:var(--muted); margin:0 0 18px; font-size:15px}
+    .chips{display:flex; gap:10px; flex-wrap:wrap}
+    .chip{
+      font-size:12px; color:var(--muted); border:1px solid var(--line);
+      padding:7px 10px; border-radius:999px; background:rgba(255,255,255,.04);
+    }
+    .stats{display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:16px}
+    .stat{border:1px solid var(--line); border-radius:14px; padding:12px; background:rgba(255,255,255,.04)}
+    .stat b{display:block; font-size:18px}
+    .stat span{color:var(--muted); font-size:12px}
+
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:14px; margin:16px 0 40px}
+    section{grid-column: 1 / -1}
+    .section-title{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin:22px 0 10px}
+    .section-title h2{margin:0; font-size:22px}
+    .section-title p{margin:0; color:var(--muted); font-size:13px}
+
+    .cards{display:grid; grid-template-columns: repeat(12,1fr); gap:14px}
+    .card{
+      border:1px solid var(--line); background:rgba(18,26,51,.75);
+      border-radius:var(--radius); padding:16px;
+    }
+    .card h3{margin:0 0 8px; font-size:16px}
+    .muted{color:var(--muted)}
+    table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px}
+    th,td{padding:10px 10px; border-bottom:1px solid var(--line); text-align:left; font-size:14px}
+    th{color:var(--muted); font-weight:700; font-size:12px}
+    tr:last-child td{border-bottom:none}
+
+    .two{grid-column: span 6}
+    .four{grid-column: span 4}
+    .eight{grid-column: span 8}
+
+    .menu-list{display:grid; gap:10px}
+    .menu-item{
+      display:flex; justify-content:space-between; gap:14px;
+      padding:12px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.04);
+    }
+    .menu-item b{display:block}
+    .badge{
+      font-size:11px; padding:6px 10px; border-radius:999px;
+      background:rgba(124,92,255,.18); border:1px solid rgba(124,92,255,.35); color:#d8d1ff;
+      white-space:nowrap; height:fit-content;
+    }
+    .songs{display:grid; gap:10px}
+    .song{
+      display:flex; justify-content:space-between; gap:12px; align-items:center;
+      padding:12px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.04);
+    }
+    .song small{color:var(--muted)}
+    .tag{
+      font-size:11px; padding:6px 10px; border-radius:999px;
+      background:rgba(32,227,178,.14); border:1px solid rgba(32,227,178,.35); color:#bff6ea;
+      white-space:nowrap;
+    }
+
+    .mascot{
+      display:flex; gap:14px; align-items:flex-start;
+    }
+    .mascot .avatar{
+      width:64px; height:64px; border-radius:22px;
+      background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(32,227,178,.85));
+      display:grid; place-items:center; font-size:34px; box-shadow:0 16px 50px rgba(0,0,0,.25);
+      flex:0 0 auto;
+    }
+    footer{border-top:1px solid var(--line); color:var(--muted); padding:22px 0 36px}
+    /* フード：画像付きカード */
+.food-grid{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:14px;
+  margin-top:12px;
+  width: 100%;
+}
+
+.food-card{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  border-radius:16px;
+  overflow:hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.food-card:hover{
+  transform: translateY(-2px);
+  box-shadow:0 18px 60px rgba(0,0,0,.25);
+}
+
+.food-card img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+  display:block;
+}
+
+.food-body{ padding:12px; }
+
+.food-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+}
+
+.food-title{
+  margin:0;
+  font-size:15px;
+}
+
+.food-price{
+  font-weight:800;
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(124,92,255,.18);
+  border:1px solid rgba(124,92,255,.35);
+  color:#d8d1ff;
+  white-space:nowrap;
+}
+
+.food-desc{
+  margin:8px 0 0;
+  font-size:13px;
+}
+
+/* 店長おすすめ：タイル表示 */
+.song-grid{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.song-tile{
+  position: relative;
+  height: 200px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--line);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.song-tile:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+}
+
+.song-overlay{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.75),
+    rgba(0,0,0,.25),
+    rgba(0,0,0,0)
+  );
+}
+
+.song-title{
+  margin: 6px 0 2px;
+  font-size: 15px;
+}
+
+.song-artist{
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.song-tag{
+  align-self: flex-start;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(32,227,178,.25);
+  border: 1px solid rgba(32,227,178,.4);
+  color: #cffff2;
+}
+
+/* マスコットを横幅いっぱいに */
+.mascot-wide{
+  grid-column: 1 / -1;
+}
+
+/* 中身のレイアウトを強化 */
+.mascot{
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* キャラを大きく見せる */
+.mascot .avatar{
+  width: 96px;
+  height: 96px;
+  font-size: 48px;
+  border-radius: 28px;
+}
+
+/* テキスト側 */
+.mascot-body h3{
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.mascot-tags{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 予約モーダル */
+.modal{
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 1000;
+}
+.modal.is-open{ display:block; }
+
+.modal__backdrop{
+  position:absolute; inset:0;
+  background: rgba(0,0,0,.55);
+}
+
+.modal__panel{
+  position: relative;
+  width: min(720px, calc(100% - 28px));
+  margin: 70px auto;
+  background: rgba(18,26,51,.92);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 18px 80px rgba(0,0,0,.45);
+  backdrop-filter: blur(10px);
+}
+
+.modal__header{
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  gap: 12px;
+  padding: 6px 4px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.icon-btn{
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.form{ display:grid; gap: 12px; }
+.field{ display:grid; gap: 6px; }
+.label{ font-size: 12px; color: var(--muted); font-weight: 700; }
+
+input, select, textarea{
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.04);
+  color: var(--text);
+  outline: none;
+}
+textarea{ resize: vertical; }
+
+.row{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 860px){
+  .modal__panel{ margin: 18px auto; }
+  .row{ grid-template-columns: 1fr; }
+}
+
+
+
+
+@media (max-width: 860px){
+  .food-grid{ grid-template-columns: repeat(2, 1fr); }
+  .food-card img{ height:130px; }
+}
+
+    @media (max-width: 860px){
+      .hero{grid-template-columns: 1fr}
+      .two,.four,.eight{grid-column: 1 / -1}
+      .stats{grid-template-columns: 1fr}
+      .nav{flex-wrap:wrap}
+    }
+
+    @media (max-width: 860px){
+  .song-grid{
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 860px){
+  .mascot{
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+}
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>KARA STUDIO</div>
+      </div>
+
+      <nav class="navlinks" aria-label="サイト内メニュー">
+        <a href="#price">料金</a>
+        <a href="#access">アクセス</a>
+        <a href="#food">フードメニュー</a>
+        <a href="#songs">店長おすすめ</a>
+        <a href="#mascot">マスコット</a>
+      </nav>
+
+      <div class="cta">
+        <a class="btn" href="#access">営業時間を見る</a>
+        <button class="btn primary" id="openBooking" type="button">予約する</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <section class="panel" aria-label="トップ">
+        <h1>歌って、食べて、<br>今日をリセット。</h1>
+        <p class="sub">駅近・個室・フード充実。ひとりでも、友だちでも、二次会でも。</p>
+        <div class="chips">
+          <span class="chip">🎤 全室個室</span>
+          <span class="chip">🍟 フード30種〜</span>
+          <span class="chip">🕒 深夜営業（仮）</span>
+          <span class="chip">📶 Wi-Fi / 充電OK</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>2名〜大部屋</b><span>用途に合わせて</span></div>
+          <div class="stat"><b>フリータイム</b><span>昼/夜（仮）</span></div>
+          <div class="stat"><b>学割あり</b><span>学生証提示</span></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="今日のおすすめ">
+        <h3 style="margin:0 0 10px;">今日の店長コメント</h3>
+        <p class="muted" style="margin:0 0 12px;">
+          「冬はバラード→アップテンポで締めると満足度が上がります。まずは“1曲目”を決めよう！」
+        </p>
+        <div class="card" style="padding:14px; background:rgba(255,255,255,.04);">
+          <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+            <div>
+              <b>推しの1曲（例）</b><br>
+              <span class="muted">Official髭男dism / Pretender</span>
+            </div>
+            <span class="tag">バラード</span>
+          </div>
+        </div>
+        <p class="muted" style="margin:12px 0 0; font-size:12px;">
+          ※曲は後であなたの好みに差し替えOK
+        </p>
+      </aside>
+    </div>
+
+    <div class="grid">
+      <!-- 料金 -->
+<section id="price">
+  <div class="section-title">
+    <h2>料金</h2>
+    <p>シンプルで分かりやすい料金設定です。</p>
+  </div>
+
+  <div class="cards">
+    <div class="card two">
+      <h3>時間料金（1名）</h3>
+      <table>
+        <thead>
+          <tr><th>内容</th><th>料金</th><th>備考</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>基本料金</td><td>30分 ¥200</td><td>延長は30分単位</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin:10px 0 0; font-size:12px;">
+        ※混雑時はご利用時間のご案内をする場合があります。
+      </p>
+    </div>
+
+    <div class="card two">
+      <h3>フリータイム（1名）</h3>
+      <div class="menu-list">
+        <div class="menu-item">
+          <div>
+            <b>フリータイム</b>
+            <div class="muted" style="font-size:12px;">時間内歌い放題（詳細は店舗にて）</div>
+          </div>
+          <div style="text-align:right">
+            <div><b>¥1,000</b></div>
+            <div class="muted" style="font-size:12px;">（1名）</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted" style="margin:10px 0 0; font-size:12px;">
+        ※フリータイムの適用時間・受付終了は店舗状況により異なる場合があります。
+      </p>
+    </div>
+  </div>
+</section>
+
+      <!-- アクセス -->
+<section id="access">
+  <div class="section-title">
+    <h2>アクセス</h2>
+    <p>駅から近くて迷いにくい立地です。</p>
+  </div>
+
+  <div class="cards">
+    <!-- 店舗情報 -->
+    <div class="card eight">
+      <h3>店舗情報</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th style="width:140px">最寄り駅</th>
+            <td>:contentReference[oaicite:0]{index=0} 徒歩5分</td>
+          </tr>
+          <tr>
+            <th>住所</th>
+            <td>埼玉県和光市（※番地は仮）</td>
+          </tr>
+          <tr>
+            <th>営業時間</th>
+            <td>11:00〜翌5:00（仮）</td>
+          </tr>
+          <tr>
+            <th>電話番号</th>
+            <td>048-000-0000（仮）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="muted" style="margin:10px 0 12px; font-size:12px;">
+        ※改札を出て南口方面へ。大通り沿いを直進すると分かりやすいです（例）。
+      </p>
+
+      <!-- Googleマップ埋め込み -->
+      <div style="border-radius:14px; overflow:hidden; border:1px solid var(--line);">
+        <iframe
+          src="https://www.google.com/maps?q=和光市駅&output=embed"
+          width="100%"
+          height="320"
+          style="border:0;"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+      <p class="muted" style="margin-top:8px; font-size:12px;">
+        <a href="https://www.google.com/maps?q=和光市駅" target="_blank" rel="noopener">
+          ▶ Googleマップで開く
+        </a>
+      </p>
+    </div>
+
+    <!-- ワンポイント -->
+    <div class="card four">
+      <h3>初めての方へ</h3>
+      <p class="muted">
+        駅から近いので、雨の日や終電前の利用にも便利です。
+        迷った場合はお気軽にお電話ください。
+      </p>
+      <a class="btn" href="#price">料金を見る</a>
+    </div>
+  </div>
+</section>
+
+
+      <!-- フードメニュー -->
+<!-- フードメニュー -->
+<section id="food">
+  <div class="section-title">
+    <h2>フードメニュー</h2>
+    <p>写真付きで分かりやすく</p>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="grid-column: 1 / -1;">
+      <h3>フード</h3>
+
+      <div class="food-grid">
+        <article class="food-card">
+          <img src="images/ramen.jpg" alt="ラーメン" loading="lazy">
+          <div class="food-body">
+            <div class="food-top">
+              <h4 class="food-title">ラーメン</h4>
+              <span class="food-price">¥800</span>
+            </div>
+            <p class="food-desc muted">小腹にも、しっかり食事にも。</p>
+          </div>
+        </article>
+
+        <article class="food-card">
+          <img src="images/chahan.jpg" alt="チャーハン" loading="lazy">
+          <div class="food-body">
+            <div class="food-top">
+              <h4 class="food-title">チャーハン</h4>
+              <span class="food-price">¥700</span>
+            </div>
+            <p class="food-desc muted">安定の人気メニュー。</p>
+          </div>
+        </article>
+
+        <article class="food-card">
+          <img src="images/edamame.jpg" alt="枝豆" loading="lazy">
+          <div class="food-body">
+            <div class="food-top">
+              <h4 class="food-title">枝豆</h4>
+              <span class="food-price">¥300</span>
+            </div>
+            <p class="food-desc muted">歌う前の軽めのおつまみ。</p>
+          </div>
+        </article>
+
+        <article class="food-card">
+          <img src="images/potato.jpg" alt="フライドポテト" loading="lazy">
+          <div class="food-body">
+            <div class="food-top">
+              <h4 class="food-title">フライドポテト</h4>
+              <span class="food-price">¥300</span>
+            </div>
+            <p class="food-desc muted">みんなでシェア。</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="muted" style="margin-top:10px; font-size:12px;">
+        ※表示価格は税込（例）です。
+      </p>
+    </div>
+  </div>
+</section>
+
+      <!-- 店長おすすめ -->
+<section id="songs">
+  <div class="section-title">
+    <h2>店長おすすめの曲</h2>
+    <p>迷ったらここから</p>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="song-grid">
+
+        <article class="song-tile" style="background-image:url('images/higedan.jpg')">
+          <div class="song-overlay">
+            <span class="song-tag">バラード</span>
+            <h4 class="song-title">Pretender</h4>
+            <p class="song-artist">Official髭男dism</p>
+          </div>
+        </article>
+
+        <article class="song-tile" style="background-image:url('images/vaundy.jpg')">
+          <div class="song-overlay">
+            <span class="song-tag">盛り上げ</span>
+            <h4 class="song-title">怪獣の花唄</h4>
+            <p class="song-artist">Vaundy</p>
+          </div>
+        </article>
+
+        <article class="song-tile" style="background-image:url('images/mongol800.jpg')">
+          <div class="song-overlay">
+            <span class="song-tag">みんなで</span>
+            <h4 class="song-title">小さな恋のうた</h4>
+            <p class="song-artist">MONGOL800</p>
+          </div>
+        </article>
+
+        <article class="song-tile" style="background-image:url('images/utada.jpg')">
+          <div class="song-overlay">
+            <span class="song-tag">しっとり</span>
+            <h4 class="song-title">First Love</h4>
+            <p class="song-artist">宇多田ヒカル</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+      <!-- マスコット -->
+<section id="mascot">
+  <div class="section-title">
+    <h2>マスコットキャラクター</h2>
+    <p>お店の顔</p>
+  </div>
+
+  <div class="cards">
+    <div class="card mascot-wide">
+      <div class="mascot">
+        <div class="avatar" aria-hidden="true">🎧</div>
+        <div class="mascot-body">
+          <h3>ミミコ（Mimiko）</h3>
+          <p class="muted">
+            ヘッドホン型の妖精。音程のズレを「気のせいだよ！」って
+            全力で肯定してくれるカラオケ屋の守り神。
+          </p>
+          <div class="mascot-tags">
+            <span class="chip">好き：ポテト</span>
+            <span class="chip">特技：デュエット応援</span>
+            <span class="chip">口ぐせ：次の1曲で勝ち！</span>
+          </div>
+          <p class="muted" style="margin-top:12px;">
+            今日のひとこと：<b>「迷ったらサビが強い曲にしよ！」</b>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </div>
+
+    <footer>
+      <div class="container" style="padding:0 24px;">
+        <div>© KARA STUDIO（サンプル）</div>
+        <div style="margin-top:6px;">※これは学習用テンプレです。実店舗の情報に差し替えて使ってください。</div>
+      </div>
+    </footer>
+    <!-- 予約モーダル -->
+<div class="modal" id="bookingModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close="true"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+    <div class="modal__header">
+      <h3 id="bookingTitle" style="margin:0;">予約フォーム</h3>
+      <button class="icon-btn" id="closeBooking" type="button" aria-label="閉じる">✕</button>
+    </div>
+
+    <form id="bookingForm" class="form">
+      <label class="field">
+        <span class="label">日時</span>
+        <input type="datetime-local" name="datetime" required>
+      </label>
+
+      <label class="field">
+        <span class="label">部屋タイプ</span>
+        <select name="roomType" required>
+          <option value="">選択してください</option>
+          <option>スタンダード（2〜4名）</option>
+          <option>パーティー（5〜10名）</option>
+          <option>VIP（1〜4名）</option>
+        </select>
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span class="label">人数</span>
+          <input type="number" name="people" min="1" max="20" value="2" required>
+        </label>
+
+        <label class="field">
+          <span class="label">お名前（任意）</span>
+          <input type="text" name="name" placeholder="例：内藤">
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="label">連絡先（任意）</span>
+        <input type="text" name="contact" placeholder="電話 or メール">
+      </label>
+
+      <label class="field">
+        <span class="label">備考（任意）</span>
+        <textarea name="note" rows="3" placeholder="例：禁煙希望、機種希望など"></textarea>
+      </label>
+
+      <div class="actions">
+        <button class="btn" type="button" id="cancelBooking">キャンセル</button>
+        <button class="btn primary" type="submit">送信</button>
+      </div>
+
+      <p class="muted" style="margin:10px 0 0; font-size:12px;">
+        ※これはデモです。実運用は「送信先（メール/Googleフォーム/サーバー）」を接続してください。
+      </p>
+    </form>
+  </div>
+</div>
+
+  </main>
+  <script>
+  const openBtn = document.getElementById('openBooking');
+  const modal = document.getElementById('bookingModal');
+  const closeBtn = document.getElementById('closeBooking');
+  const cancelBtn = document.getElementById('cancelBooking');
+  const form = document.getElementById('bookingForm');
+
+  function openModal(){
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    // 最初の入力にフォーカス
+    const first = modal.querySelector('input, select, textarea, button');
+    first && first.focus();
+  }
+
+  function closeModal(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    openBtn && openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+
+  // 背景クリックで閉じる
+  modal.addEventListener('click', (e) => {
+    if (e.target?.dataset?.close) closeModal();
+  });
+
+  // Escで閉じる
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+
+  // 送信（デモ）：入力内容を確認して完了メッセージ
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const datetime = data.get('datetime');
+    const roomType = data.get('roomType');
+    const people = data.get('people');
+    alert(`予約内容を受け付けました（デモ）\n\n日時：${datetime}\n部屋：${roomType}\n人数：${people}名`);
+    form.reset();
+    closeModal();
+  });
+</script>
+
+</body>
+</html>
